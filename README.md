@@ -1,3 +1,5 @@
+Live Demo :- https://guestara-mvry.onrender.com
+
 # Guestara Occupancy Dashboard
 
 React + Vite hospitality operations dashboard with correct occupancy math and responsive date selection.

@@ -309,30 +309,82 @@ code {
   overflow: hidden;
 }
 
-.legend-row {
+.legend-container {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem 0 1.2rem;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: 1.25rem 0 1.5rem;
   border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
-.legend-scale,
-.legend-copy {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.35rem;
-  width: 23rem;
+.legend-section {
+  flex: 0 0 auto;
 }
 
-.legend-copy {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+.legend-scale {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2rem;
+}
+
+.legend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .legend-swatch {
-  height: 0.85rem;
-  border-radius: 999px;
+  height: 0.8rem;
+  width: 1.4rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1;
+  min-width: 2.2rem;
+}
+
+.metrics-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 0 0 auto;
+}
+
+.metric-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.metric-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.metric-value {
+  color: #102033;
+  font-weight: 600;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-row {
+  display: none !important;
+}
+
+.legend-copy,
+.legend-detail {
+  display: none !important;
 }
 
 .calendar-grid-wrap {
@@ -585,7 +637,7 @@ code {
 @media (max-width: 1180px) {
   .hero-panel,
   .calendar-header,
-  .legend-row,
+  .legend-container,
   .filters-header,
   .panel-header {
     flex-direction: column;
@@ -598,9 +650,44 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .legend-scale,
-  .legend-copy {
+  .legend-container {
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .legend-scale {
+    gap: 0.9rem;
+  }
+
+  .metrics-section {
     width: 100%;
+  }
+
+  .hero-panel {
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .stats-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-panel h1 {
+    font-size: 2rem;
+  }
+
+  .stat-card h2 {
+    font-size: 1.75rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -609,8 +696,21 @@ code {
     padding: 1rem;
   }
 
+  .hero-panel {
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
   .hero-panel h1 {
-    font-size: 1.9rem;
+    font-size: 1.75rem;
+  }
+
+  .hero-meta {
+    min-width: auto;
+  }
+
+  .hero-chip {
+    padding: 0.85rem 1rem;
   }
 
   .calendar-grid {
@@ -620,6 +720,11 @@ code {
   .day-cell {
     min-height: 5.9rem;
     padding: 0.65rem;
+    border-radius: 16px;
+  }
+
+  .day-number {
+    font-size: 0.9rem;
   }
 
   .occupancy-count {
@@ -632,5 +737,62 @@ code {
 
   .tooltip-card {
     width: 11rem;
+    inset: auto auto calc(100% + 0.5rem) -2rem;
+  }
+
+  .legend-scale {
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    gap: 0.35rem;
+  }
+
+  .legend-label {
+    min-width: 1.8rem;
+    font-size: 0.7rem;
+  }
+
+  .metrics-section {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+
+  .metric-line {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+  }
+
+  .metric-value {
+    font-size: 0.9rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .surface-card {
+    padding: 1rem;
+  }
+
+  .stat-card h2 {
+    font-size: 1.5rem;
+  }
+
+  .booking-card {
+    padding: 0.9rem;
+  }
+
+  .booking-card h3 {
+    font-size: 0.95rem;
   }
 }

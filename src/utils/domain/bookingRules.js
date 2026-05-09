@@ -2,8 +2,28 @@
  * Centralized domain rules for booking semantics.
  * All booking operations must use these shared predicates to ensure consistency.
  *
- * CORE RULE: A date is occupied only if: date >= checkIn && date < checkOut
- * Checkout day is NEVER occupied. Cancelled bookings are NEVER operational.
+ * CRITICAL: HALF-OPEN INTERVAL SEMANTICS [start, end)
+ * ==============================================
+ * All date ranges (bookings, selections, occupancy) use half-open interval semantics:
+ * - Start date: INCLUSIVE (included in the interval)
+ * - End date: EXCLUSIVE (NOT included in the interval, first day after the interval)
+ *
+ * EXAMPLES:
+ * - Booking checkIn: 2026-01-01, checkOut: 2026-01-04
+ *   Interval: [2026-01-01, 2026-01-04)
+ *   Occupied: Jan 1, 2, 3 (NOT Jan 4)
+ *
+ * - Selection range start: 2026-03-23, end: 2026-04-02
+ *   Interval: [2026-03-23, 2026-04-02)
+ *   Included: Mar 23, 24, ..., Apr 1 (NOT Apr 2)
+ *
+ * CORE RULES:
+ * 1. A date is occupied only if: date >= checkIn && date < checkOut
+ * 2. Checkout day is NEVER occupied.
+ * 3. Two intervals [a, b) and [c, d) overlap if: a < d && b > c
+ * 4. Cancelled bookings are NEVER operational and must be excluded from all calculations.
+ *
+ * ALL FUNCTIONS MUST MAINTAIN THIS INVARIANT.
  */
 
 import { formatDateKey, parseISODate, addDays } from "../date.js";
@@ -49,10 +69,18 @@ export function isDateInBooking(date, booking) {
 
 /**
  * Check if a booking overlaps with a date range.
- * Supports reverse-selected ranges (end < start).
+ * Uses half-open interval semantics: [start, end) meaning start inclusive, end exclusive.
+ * 
+ * This is the correct overlap formula for half-open intervals:
+ * Two intervals [a, b) and [c, d) overlap if: a < d && b > c
+ * 
+ * Examples:
+ * - Range [Mar 23, Apr 2): includes Mar 23-31, Apr 1. Does NOT include Apr 2.
+ * - Booking [Apr 2, Apr 3): includes Apr 2. Does NOT include Apr 3.
+ * - Result: No overlap (Apr 2 is not in [Mar 23, Apr 2))
  *
  * @param {Object} booking - The booking with checkIn/checkOut
- * @param {Object} range - Range object with start/end dates
+ * @param {Object} range - Range object with start/end dates (already half-open)
  * @returns {boolean} true if booking overlaps the range
  */
 export function bookingOverlapsRange(booking, range) {
@@ -61,13 +89,16 @@ export function bookingOverlapsRange(booking, range) {
   }
 
   try {
+    // Parse all dates to consistent format
     const rangeStart = parseISODate(range.start);
-    const rangeEndExclusive = addDays(range.end, 1);
+    const rangeEnd = parseISODate(range.end);
     const bookingStart = parseISODate(booking.checkIn);
     const bookingEnd = parseISODate(booking.checkOut);
 
+    // Half-open interval overlap: [booking) overlaps [range) if:
+    // bookingStart < rangeEnd AND bookingEnd > rangeStart
     return (
-      formatDateKey(bookingStart) < formatDateKey(rangeEndExclusive) &&
+      formatDateKey(bookingStart) < formatDateKey(rangeEnd) &&
       formatDateKey(bookingEnd) > formatDateKey(rangeStart)
     );
   } catch (error) {
@@ -79,6 +110,10 @@ export function bookingOverlapsRange(booking, range) {
 /**
  * Normalize a date range (handle reverse-selected ranges).
  * Returns normalized range with start <= end, or null if invalid.
+ * 
+ * Both input and output use half-open interval semantics [start, end):
+ * - start is inclusive
+ * - end is exclusive (the first day NOT included)
  *
  * @param {Object} range - Range with start/end dates
  * @returns {Object|null} Normalized range or null if invalid
@@ -92,6 +127,7 @@ export function normalizeRange(range) {
     const start = parseISODate(range.start);
     const end = parseISODate(range.end);
 
+    // Ensure start <= end for half-open interval [start, end)
     return formatDateKey(start) <= formatDateKey(end)
       ? { start, end }
       : { start: end, end: start };
